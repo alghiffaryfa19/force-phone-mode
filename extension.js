@@ -27,13 +27,24 @@ import GObject from 'gi://GObject';
 
 
 function enablePhoneMode() {
-  Main.layoutManager._checkIsPhone = () => true;
-  Main.layoutManager._updateIsPhone();
+  if ('forceInvertPhoneSizeClass' in Main.layoutManager) {
+    const isAlreadyPhone = Main.layoutManager.primaryMonitor
+      ? Main.layoutManager._computeSizeClass() === 0
+      : false;
+    Main.layoutManager.forceInvertPhoneSizeClass = !isAlreadyPhone;
+  } else {
+    Main.layoutManager._checkIsPhone = () => true;
+    Main.layoutManager._updateIsPhone();
+  }
 }
 
 function disablePhoneMode() {
-  Main.layoutManager._checkIsPhone = () => false;
-  Main.layoutManager._updateIsPhone();
+  if ('forceInvertPhoneSizeClass' in Main.layoutManager) {
+    Main.layoutManager.forceInvertPhoneSizeClass = false;
+  } else {
+    Main.layoutManager._checkIsPhone = () => false;
+    Main.layoutManager._updateIsPhone();
+  }
 }
 
 const MobileToggle = GObject.registerClass(
